@@ -65,6 +65,19 @@ class CollectionTests(unittest.TestCase):
         units=markup_sections(text,'api.md','','.md')
         self.assertEqual([u['title'] for u in units],['API','Arguments'])
         self.assertIn('# not-a-heading',units[0]['text'])
+    def test_rst_under_markdown_extension_is_split_into_sections(self):
+        # Upstream sometimes ships reStructuredText as `.md` (RDHPCS "Using GCP.md").
+        text='Using GCP\n=========\n\nCopy data.\n\nSmartsites\n----------\n\nPrefix a site.\n\nTransfers\n---------\n\n.. code-block:: bash\n\n   gcp -v a b\n'
+        units=markup_sections(text,'Using GCP.md','','.md')
+        self.assertEqual([u['title'] for u in units],['Using GCP','Smartsites','Transfers'])
+        self.assertEqual(units[1]['parent'],units[0]['id'])
+        self.assertIn('gcp -v a b',units[2]['text'])
+    def test_markdown_without_headings_stays_one_unit(self):
+        units=markup_sections('Just a short note.\nNo headings here.\n','README.md','','.md')
+        self.assertEqual(len(units),1);self.assertTrue(units[0]['title'].startswith('Full source file'))
+    def test_atx_headings_win_over_underlines_in_markdown(self):
+        text='# Real\n\nbody\n\nNot a heading\n------------\n\nmore\n'
+        self.assertEqual([u['title'] for u in markup_sections(text,'a.md','','.md')],['Real'])
 
 ROOT=Path(__file__).resolve().parents[1]
 @unittest.skipUnless((ROOT/'kokkos-lock.json').exists(),'Kokkos corpus not imported')

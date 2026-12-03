@@ -1,11 +1,12 @@
 # OMD Library Docs MCP Server
 
 A local, read-only documentation retrieval server for GitHub Copilot Agent
-mode and Claude Code. **omd** indexes eighteen collections by default, with two
+mode and Claude Code. **omd** indexes nineteen collections by default, with two
 optional PyTorch collections — ESMF/NUOPC,
 Kokkos, Kokkos Kernels, NWS-HPC production standards, JEDI, CCPP, CCPP-SCM,
 grib2io, Dask, dask-jobqueue, ecFlow, UFS Weather
-Model, MOM6, CICE, FV3, MPAS, uwtools and FMS — and retrieves complete
+Model, MOM6, CICE, FV3, MPAS, uwtools, FMS and the NOAA RDHPCS user
+documentation — and retrieves complete
 manual sections, Fortran routines and C++ examples with release provenance
 and citations. It separates API requirements, examples, framework
 implementation, and your application code.
@@ -17,7 +18,7 @@ changes. This replaces the earlier general PDF/Ollama server.
 ## Collections
 
 ESMF, Kokkos, standards, JEDI, CCPP, Dask, dask-jobqueue, ecFlow, UFS, CICE,
-FV3 and MPAS source snapshots are bundled in the
+FV3, MPAS and RDHPCS source snapshots are bundled in the
 repository. PyTorch and PyTorch Forecasting are optional collections; enable
 them explicitly during the Docker build to fetch their versioned HTML docs.
 The MOM6, uwtools and FMS sites are crawled from
@@ -85,7 +86,8 @@ carries Apache-2.0 `LICENSE` and `NOTICE`, CICE carries BSD-3 `LICENSE.pdf` and
 the UFS Users Guide carries the repository's mixed-component `LICENSE.md` —
 each retained beside its corpus directory. uwtools and FMS carry Apache-2.0
 `LICENSE` files, likewise retained. grib2io's MIT `LICENSE` is retained
-beside its fetched documentation.
+beside its fetched documentation. The RDHPCS documentation repository carries a
+CC0-1.0 `LICENSE`, retained beside `corpus/rdhpcs`.
 `MPAS-Dev/MPAS-Documents` ships no license file; its attribution is recorded in
 the catalog `version_basis`.
 
@@ -461,7 +463,7 @@ uv run src/ingest.py
 ```
 
 Weather and workflow docs — Dask, dask-jobqueue, ecFlow, UFS Weather Model,
-CICE, FV3 and MPAS git snapshots, plus the MOM6, uwtools and FMS site crawls
+CICE, FV3, MPAS and RDHPCS git snapshots, plus the MOM6, uwtools and FMS site crawls
 (requires Git and internet):
 
 ```sh
@@ -576,6 +578,7 @@ source and index may contain confidential code; keep them protected accordingly.
 - [NUOPC application prototypes](https://github.com/esmf-org/nuopc-app-prototypes/tree/patch/8.9.1)
 - [uwtools documentation](https://uwtools.readthedocs.io/en/main/) — [source](https://github.com/ufs-community/uwtools)
 - [FMS documentation](https://noaa-gfdl.github.io/FMS/) — [source](https://github.com/NOAA-GFDL/FMS)
+- [RDHPCS documentation](https://docs.rdhpcs.noaa.gov/) — [source](https://github.com/NOAA-RDHPCS/noaa-rdhpcs.github.io)
 
 ## DISCLAIMER
 

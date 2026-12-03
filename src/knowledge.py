@@ -135,10 +135,27 @@ def _latex_group(text, brace_index):
     return text[brace_index + 1:]
 
 
+def _underline_boundaries(lines):
+    """Section boundaries for underlined headings: a title line, then a rule at least as long.
+
+    Heading levels follow the order each underline character first appears, as in RST.
+    """
+    boundaries=[]; styles={}
+    for index,line in enumerate(lines):
+        stripped=line.strip()
+        if (index+1<len(lines) and line and not line[0].isspace() and stripped
+              and re.fullmatch(r'([=~`^"#*+:-])\1{2,}',lines[index+1].strip())
+              and len(lines[index+1].strip())>=len(stripped)):
+            style=lines[index+1].strip()[0]
+            if style not in styles:styles[style]=len(styles)+1
+            boundaries.append((index,styles[style],stripped))
+    return boundaries
+
+
 def markup_sections(text, source, url, suffix):
     """Preserve raw RST/Markdown/LaTeX sections, including code blocks and directives."""
     lines=text.splitlines(keepends=True)
-    boundaries=[]; styles={}; fenced=False
+    boundaries=[]; fenced=False
     for index,line in enumerate(lines):
         stripped=line.strip()
         if suffix=='.md':
@@ -157,12 +174,10 @@ def markup_sections(text, source, url, suffix):
                 if title:boundaries.append((line_index,LATEX_SECTIONS[match.group(1)],title))
             boundaries.sort(key=lambda boundary:(boundary[0],boundary[1]))
             break
-        elif (index+1<len(lines) and line and not line[0].isspace() and stripped
-              and re.fullmatch(r'([=~`^"#*+:-])\1{2,}',lines[index+1].strip())
-              and len(lines[index+1].strip())>=len(stripped)):
-            style=lines[index+1].strip()[0]
-            if style not in styles:styles[style]=len(styles)+1
-            boundaries.append((index,styles[style],stripped))
+    # RST is underline-based. A `.md` file with no `#` headings may be RST under a Markdown
+    # extension (upstream mislabeling), so try the underline pass before giving up on sections.
+    if suffix not in ('.md','.tex') or (suffix=='.md' and not boundaries):
+        boundaries=_underline_boundaries(lines)
     if not boundaries:return code_units(text,source,url)
     if boundaries[0][0]>0:boundaries.insert(0,(0,0,'Document preamble'))
     result=[];stack=[]
